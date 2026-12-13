@@ -7,7 +7,7 @@ English by default, French with the EN/FR switch or `?lang=fr`.
 
 ## Features
 
-- Motion-design landing page (React 19, Vite, Motion): kinetic headline, live chat and channel-reaction illustrations, the SYRIX CHAT promo video, an auto-playing WhaRise walkthrough, scroll reveals, marquee, FAQ. Respects `prefers-reduced-motion`.
+- Sober landing page (React 19, Vite): light neutral palette with one accent colour, the SYRIX CHAT promo video in a plain device frame, SYRIX CHAT and WhaRise features, FAQ and a closing sign-up form. No decorative animation.
 - Real signups: `POST /api/waitlist` stores each e-mail once per product and returns the real position in line. No invented counters.
 - Anti-abuse: e-mail validation, honeypot field, per-IP rate limit (8 requests / 10 min), 8 KB body limit.
 - Admin page at `/syrixadmin`: sign in with `ADMIN_EMAIL` (syrixcompany@gmail.com) and `ADMIN_PASSWORD`, then see counts, a 30-day chart, the searchable list, delete entries and export CSV. HttpOnly, SameSite=Strict session cookie (12 h), 5 sign-in attempts per 15 minutes. Scripts can use `Authorization: Bearer <ADMIN_TOKEN>` on `/api/admin/*`.

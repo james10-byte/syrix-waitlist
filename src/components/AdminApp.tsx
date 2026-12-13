@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import { Download, Loader2, LogOut, Search, Trash2 } from 'lucide-react';
 import { setLang, t, useLang } from '../i18n';
 import { SyrixLogo, WhaRiseLogo } from './brand';
@@ -8,7 +7,7 @@ type Product = 'syrix-chat' | 'wharise';
 type Row = { id: string; email: string; product: Product; lang: string; channel: string | null; source: string | null; created_at: string };
 type Stats = { counts: Record<Product, number>; daily: { day: string; product: Product; n: number }[] };
 const NAMES: Record<Product, string> = { 'syrix-chat': 'SYRIX CHAT', wharise: 'WhaRise' };
-const COLORS: Record<Product, string> = { 'syrix-chat': 'var(--syrix)', wharise: 'var(--wr)' };
+const COLORS: Record<Product, string> = { 'syrix-chat': 'var(--accent)', wharise: '#98a2b3' };
 
 const api = async <T,>(path: string, init?: RequestInit): Promise<T> => {
   const res = await fetch(path, { credentials: 'same-origin', ...init, headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) } });
@@ -38,13 +37,14 @@ function Login({ onDone }: { onDone: () => void }) {
   };
   return (
     <div className="admin-login">
-      <motion.form className="form" onSubmit={submit} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="brand" style={{ marginBottom: 18 }}><SyrixLogo size={34} />{t('admin.title')}</div>
+      <form className="form" onSubmit={submit}>
+        <SyrixLogo size={32} />
+        <h1>{t('admin.title')}</h1>
         <input className="field" type="email" autoComplete="username" aria-label={t('admin.email')} placeholder={t('admin.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
         <input className="field" style={{ marginTop: 10 }} type="password" autoComplete="current-password" aria-label={t('admin.password')} placeholder={t('admin.password')} value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button className="btn btn-primary" disabled={busy || !password}>{busy ? <Loader2 size={18} className="spin" /> : t('admin.signIn')}</button>
+        <button className="btn btn-primary" style={{ width: '100%', marginTop: 14 }} disabled={busy || !password}>{busy ? <Loader2 size={18} className="spin" /> : t('admin.signIn')}</button>
         {error && <p className="err" role="alert">{error}</p>}
-      </motion.form>
+      </form>
     </div>
   );
 }
@@ -110,30 +110,32 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const sum = stats ? stats.counts['syrix-chat'] + stats.counts.wharise : 0;
 
   return (
-    <div className="wrap admin">
-      <div className="admin-top">
-        <div className="brand"><SyrixLogo size={32} />{t('admin.title')}</div>
+    <>
+    <div className="admin-bar">
+      <div className="wrap">
+        <div className="brand"><SyrixLogo size={26} />{t('admin.title')}</div>
         <span className="spacer" />
-        <a className="btn btn-ghost" href="/api/admin/export.csv"><Download size={16} />{t('admin.export')}</a>
-        <button className="btn btn-ghost" onClick={signOut}><LogOut size={16} />{t('admin.signOut')}</button>
+        <a className="btn btn-ghost" href="/api/admin/export.csv"><Download size={15} />{t('admin.export')}</a>
+        <button className="btn btn-ghost" onClick={signOut}><LogOut size={15} />{t('admin.signOut')}</button>
       </div>
-
+    </div>
+    <div className="wrap admin">
       <div className="stat-grid">
         {[
           [t('admin.total'), sum, null],
-          ['SYRIX CHAT', stats?.counts['syrix-chat'] ?? 0, <SyrixLogo key="s" size={26} />],
-          ['WhaRise', stats?.counts.wharise ?? 0, <WhaRiseLogo key="w" size={26} />],
-        ].map(([label, n, logo], i) => (
-          <motion.div key={String(label)} className="stat" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
+          ['SYRIX CHAT', stats?.counts['syrix-chat'] ?? 0, <SyrixLogo key="s" size={20} />],
+          ['WhaRise', stats?.counts.wharise ?? 0, <WhaRiseLogo key="w" size={20} />],
+        ].map(([label, n, logo]) => (
+          <div key={String(label)} className="stat">
             <div className="stat-label">{logo}{label}</div>
             <div className="stat-n">{Number(n).toLocaleString()}</div>
-          </motion.div>
+          </div>
         ))}
       </div>
 
       {stats && (
         <div className="panel">
-          <div className="panel-h">{t('admin.last30')}</div>
+          <div className="panel-h">{t('admin.last30')}<span className="legend"><span><i style={{ background: COLORS['syrix-chat'] }} />SYRIX CHAT</span><span><i style={{ background: COLORS.wharise }} />WhaRise</span></span></div>
           <Chart daily={stats.daily} />
         </div>
       )}
@@ -159,7 +161,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td>{r.email}</td>
-                  <td><span className="badge" style={{ color: COLORS[r.product], borderColor: COLORS[r.product] }}>{NAMES[r.product]}</span></td>
+                  <td><span className="badge">{NAMES[r.product]}</span></td>
                   <td>{r.lang.toUpperCase()}</td>
                   <td>{r.channel ? <a href={r.channel} target="_blank" rel="noopener noreferrer">{r.channel.replace('https://whatsapp.com/channel/', '…/')}</a> : '—'}</td>
                   <td>{r.source || '—'}</td>
@@ -178,6 +180,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

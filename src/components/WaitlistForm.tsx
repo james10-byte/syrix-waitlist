@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Check, Loader2 } from 'lucide-react';
+import { Check, CircleCheck, Loader2 } from 'lucide-react';
 import { getLang, t, type Key } from '../i18n';
 import { SyrixLogo, WhaRiseLogo } from './brand';
 
@@ -46,50 +45,44 @@ export default function WaitlistForm({ id }: { id?: string }) {
 
   return (
     <div className="form" id={id}>
-      <AnimatePresence mode="wait" initial={false}>
-        {results ? (
-          <motion.div key="done" className="done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <motion.div className="ok" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 16 }}>
-              <Check size={32} strokeWidth={3} />
-            </motion.div>
-            <h3>{t('form.done')}</h3>
-            {results.map((r) => (
-              <p key={r.product}>{t(r.existing ? 'form.already' : 'form.position', { n: r.position, p: NAMES[r.product] })}</p>
+      {results ? (
+        <div className="done" role="status">
+          <h3><CircleCheck size={22} />{t('form.done')}</h3>
+          {results.map((r) => (
+            <p key={r.product}>{t(r.existing ? 'form.already' : 'form.position', { n: r.position, p: NAMES[r.product] })}</p>
+          ))}
+          <button className="again" onClick={() => { setResults(null); setEmail(''); setChannel(''); }}>{t('form.again')}</button>
+        </div>
+      ) : (
+        <form onSubmit={submit} noValidate>
+          <label className="hp" aria-hidden="true">
+            Website <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+          </label>
+          <label className="label" htmlFor={`${id ?? 'f'}-email`} style={{ marginTop: 0 }}>{t('form.emailLabel')}</label>
+          <input id={`${id ?? 'f'}-email`} className="field" type="email" required autoComplete="email" inputMode="email" placeholder={t('form.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <p className="label">{t('form.pick')}</p>
+          <div className="picks">
+            {(['syrix-chat', 'wharise'] as Product[]).map((p) => (
+              <button key={p} type="button" className="pick" aria-pressed={products.includes(p)} onClick={() => toggle(p)}>
+                {p === 'wharise' ? <WhaRiseLogo size={22} /> : <SyrixLogo size={22} />}
+                {NAMES[p]}
+                <span className="box">{products.includes(p) && <Check size={12} strokeWidth={3.5} />}</span>
+              </button>
             ))}
-            <button className="again" onClick={() => { setResults(null); setEmail(''); setChannel(''); }}>{t('form.again')}</button>
-          </motion.div>
-        ) : (
-          <motion.form key="form" onSubmit={submit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -8 }} noValidate>
-            <label className="hp" aria-hidden="true">
-              Website <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-            </label>
-            <input className="field" type="email" required autoComplete="email" inputMode="email" placeholder={t('form.email')} aria-label={t('form.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
-            <p className="pick-label">{t('form.pick')}</p>
-            <div className="picks">
-              {(['syrix-chat', 'wharise'] as Product[]).map((p) => (
-                <button key={p} type="button" className={`pick ${p === 'wharise' ? 'wr' : 'syrix'}`} aria-pressed={products.includes(p)} onClick={() => toggle(p)}>
-                  <span className="logo">{p === 'wharise' ? <WhaRiseLogo size={34} /> : <SyrixLogo size={34} />}</span>
-                  {NAMES[p]}
-                  <span className="check">{products.includes(p) && <Check size={14} strokeWidth={3.5} color={p === 'wharise' ? '#04140a' : '#fff'} />}</span>
-                </button>
-              ))}
-            </div>
-            <AnimatePresence initial={false}>
-              {products.includes('wharise') && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden' }}>
-                  <p className="pick-label">{t('form.channel')}</p>
-                  <input className="field" type="url" inputMode="url" placeholder={t('form.channelPh')} aria-label={t('form.channel')} value={channel} onChange={(e) => setChannel(e.target.value)} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <button className="btn btn-primary" disabled={busy}>
-              {busy ? <><Loader2 size={18} className="spin" />{t('form.sending')}</> : <>{t('form.submit')}<ArrowRight size={18} /></>}
-            </button>
-            {error && <p className="err" role="alert">{error}</p>}
-            <p className="hint">{t('form.privacy')}</p>
-          </motion.form>
-        )}
-      </AnimatePresence>
+          </div>
+          {products.includes('wharise') && (
+            <>
+              <label className="label" htmlFor={`${id ?? 'f'}-channel`}>{t('form.channel')}</label>
+              <input id={`${id ?? 'f'}-channel`} className="field" type="url" inputMode="url" placeholder={t('form.channelPh')} value={channel} onChange={(e) => setChannel(e.target.value)} />
+            </>
+          )}
+          <button className="btn btn-primary" disabled={busy}>
+            {busy ? <><Loader2 size={18} className="spin" />{t('form.sending')}</> : t('form.submit')}
+          </button>
+          {error && <p className="err" role="alert">{error}</p>}
+          <p className="hint">{t('form.privacy')}</p>
+        </form>
+      )}
     </div>
   );
 }
