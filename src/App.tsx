@@ -38,7 +38,6 @@ export default function App() {
         <section className="hero">
           <div className="wrap hero-grid">
             <div>
-              <p className="eyebrow">{t('hero.eyebrow')}</p>
               <h1 className="h1">{t('hero.title1')} {t('hero.title2')}</h1>
               <p className="lead">{t('hero.sub')}</p>
               <ul className="facts">
