@@ -21,3 +21,6 @@ export const Avatar = ({ name, size = 30 }: { name: string; size?: number }) => 
     </span>
   );
 };
+
+/** Official WhatsApp channel, for launch news. */
+export const CHANNEL_URL = 'https://whatsapp.com/channel/0029VbCth9A3rZZjleAsOd2m';

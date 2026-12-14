@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Bot, Camera, ChevronDown, Coins, History, Key as KeyIcon, Lock, Megaphone, MessageCircle, Phone, Radio, Sparkles, Volume2, VolumeX, Wallet, Zap,
+  Bot, BrainCircuit, Camera, ChevronDown, Coins, History, Key as KeyIcon, Lock, Megaphone, MessageCircle, Phone, Radio, Volume2, VolumeX, Wallet, Zap,
 } from 'lucide-react';
 import { t, type Key } from '../i18n';
-import { SyrixLogo, WhaRiseLogo } from './brand';
+import { CHANNEL_URL, SyrixLogo, WhaRiseLogo } from './brand';
 import WaitlistForm from './WaitlistForm';
 
 function Heading({ tag, title, sub, logo }: { tag: string; title: string; sub: string; logo: React.ReactNode }) {
@@ -21,7 +21,7 @@ function Items({ list, four = false }: { list: [React.ElementType, Key, Key][]; 
     <div className={`grid ${four ? 'four' : ''}`}>
       {list.map(([Icon, title, sub]) => (
         <div key={title} className="item">
-          <Icon size={20} strokeWidth={1.75} />
+          <span className="ic"><Icon size={18} strokeWidth={1.75} /></span>
           <h3>{t(title)}</h3>
           <p>{t(sub)}</p>
         </div>
@@ -69,7 +69,7 @@ const SYRIX_FEATURES: [React.ElementType, Key, Key][] = [
   [Camera, 'f.stories', 'f.storiesSub'],
   [Radio, 'f.live', 'f.liveSub'],
   [Wallet, 'f.money', 'f.moneySub'],
-  [Sparkles, 'f.ai', 'f.aiSub'],
+  [BrainCircuit, 'f.ai', 'f.aiSub'],
   [Bot, 'f.bots', 'f.botsSub'],
   [Lock, 'f.control', 'f.controlSub'],
 ];
@@ -150,9 +150,24 @@ export function Closing() {
 
 export const Footer = () => (
   <footer>
-    <div className="wrap foot">
-      <span className="brand" style={{ fontSize: 14 }}><SyrixLogo size={20} />SYRIX</span>
-      <span>© 2026 · {t('footer.by')}</span>
+    <div className="wrap">
+      <div className="foot-top">
+        <div className="foot-brand">
+          <span className="brand"><SyrixLogo size={24} />SYRIX</span>
+          <p>{t('footer.by')}</p>
+        </div>
+        <nav className="foot-col" aria-label={t('footer.products')}>
+          <h4>{t('footer.products')}</h4>
+          <a href="#syrix">SYRIX CHAT</a>
+          <a href="#wharise">WhaRise</a>
+        </nav>
+        <nav className="foot-col" aria-label={t('footer.resources')}>
+          <h4>{t('footer.resources')}</h4>
+          <a href="#faq">{t('nav.faq')}</a>
+          <a href={CHANNEL_URL} target="_blank" rel="noopener noreferrer">{t('footer.channel')}</a>
+        </nav>
+      </div>
+      <div className="foot-bottom">© 2026 Syrix Vision Company. {t('footer.rights')}</div>
     </div>
   </footer>
 );

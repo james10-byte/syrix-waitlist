@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Check, CircleCheck, Loader2 } from 'lucide-react';
+import { Check, CircleCheck, Loader2, Share2 } from 'lucide-react';
 import { getLang, t, type Key } from '../i18n';
-import { SyrixLogo, WhaRiseLogo } from './brand';
+import { CHANNEL_URL, SyrixLogo, WhaRiseLogo } from './brand';
 
 type Product = 'syrix-chat' | 'wharise';
 type Result = { product: Product; position: number; existing: boolean };
@@ -11,12 +11,23 @@ const KNOWN_ERRORS = new Set(['err.invalid_email', 'err.no_product', 'err.invali
 /** The real waitlist form: posts to /api/waitlist and shows the position returned by the server. */
 export default function WaitlistForm({ id }: { id?: string }) {
   const [email, setEmail] = useState('');
-  const [products, setProducts] = useState<Product[]>(['syrix-chat', 'wharise']);
+  const [products, setProducts] = useState<Product[]>([]);
   const [channel, setChannel] = useState('');
   const [website, setWebsite] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Result[] | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const share = async () => {
+    const url = location.origin;
+    try {
+      if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* closed by the user */ }
+  };
 
   const toggle = (p: Product) => setProducts((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
 
@@ -51,7 +62,21 @@ export default function WaitlistForm({ id }: { id?: string }) {
           {results.map((r) => (
             <p key={r.product}>{t(r.existing ? 'form.already' : 'form.position', { n: r.position, p: NAMES[r.product] })}</p>
           ))}
-          <button className="again" onClick={() => { setResults(null); setEmail(''); setChannel(''); }}>{t('form.again')}</button>
+          <div className="next">
+            <div>
+              <h4>{t('form.followTitle')}</h4>
+              <p>{t('form.followText')}</p>
+            </div>
+            <a className="btn btn-primary" href={CHANNEL_URL} target="_blank" rel="noopener noreferrer">{t('form.follow')}</a>
+          </div>
+          <div className="next">
+            <div>
+              <h4>{t('form.shareTitle')}</h4>
+              <p>{t('form.shareText')}</p>
+            </div>
+            <button type="button" className="btn btn-ghost" onClick={share}><Share2 size={16} />{copied ? t('form.copied') : t('form.share')}</button>
+          </div>
+          <button className="again" onClick={() => { setResults(null); setEmail(''); setChannel(''); setProducts([]); }}>{t('form.again')}</button>
         </div>
       ) : (
         <form onSubmit={submit} noValidate>

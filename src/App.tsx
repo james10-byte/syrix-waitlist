@@ -41,6 +41,11 @@ export default function App() {
               <p className="eyebrow">{t('hero.eyebrow')}</p>
               <h1 className="h1">{t('hero.title1')} {t('hero.title2')}</h1>
               <p className="lead">{t('hero.sub')}</p>
+              <ul className="facts">
+                <li>{t('hero.fact1')}</li>
+                <li>{t('hero.fact2')}</li>
+                <li>{t('hero.fact3')}</li>
+              </ul>
               <WaitlistForm id="join" />
             </div>
             <Preview />
